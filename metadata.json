@@ -1,6 +1,6 @@
 {
   "name": "Sherin Tech Lab",
-  "description": "Your fractional tech and growth department. Sherin Tech Lab builds custom websites, AI chatbots, WhatsApp automation, and growth systems for startups.",
+  "description": "Sherin Tech Lab builds custom websites, e-commerce stores, AI solutions, business automation, and digital marketing systems for startups and SMBs.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

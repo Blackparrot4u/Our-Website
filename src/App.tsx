@@ -5,12 +5,15 @@ import { Hero } from './components/Hero';
 import { ServicesBento } from './components/ServicesBento';
 import { ProcessSection } from './components/ProcessSection';
 import { WorkAndCommitments } from './components/WorkAndCommitments';
+import { IndustriesSection } from './components/IndustriesSection';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { DiscoveryModal } from './components/DiscoveryModal';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { PageHead } from './components/PageHead';
+import { ServiceDetailPage } from './components/ServiceDetailPage';
+import { PrivacyPolicyPage, TermsAndConditionsPage } from './components/LegalPages';
 import {
   AboutPage,
   ContactPage,
@@ -22,6 +25,7 @@ import {
 } from './components/DedicatedPages';
 import type { CaseStudy, ServiceCategory } from './data/agencyData';
 import { normalizePathname } from './data/seoConfig';
+import { getServiceByPath } from './data/servicesCatalog';
 import { RouterProvider, useRouter } from './lib/router';
 
 type ThemeMode = 'light' | 'dark';
@@ -64,6 +68,16 @@ function AppShell() {
   }
 
   function renderMainContent() {
+    const matchedService = getServiceByPath(normalizedPath);
+    if (matchedService) {
+      return (
+        <ServiceDetailPage
+          service={matchedService}
+          onBookService={(category) => openBookingModal(category)}
+        />
+      );
+    }
+
     switch (normalizedPath) {
       case '/':
         return (
@@ -72,6 +86,7 @@ function AppShell() {
             <ServicesBento onSelectService={(category) => openBookingModal(category)} />
             <ProcessSection onBookAudit={() => openBookingModal()} />
             <WorkAndCommitments onOpenCaseStudy={(study) => setActiveCaseStudy(study)} />
+            <IndustriesSection />
             <FaqSection />
             <ContactSection />
           </>
@@ -98,6 +113,10 @@ function AppShell() {
         return <FaqPage onBookAudit={() => openBookingModal()} />;
       case '/contact':
         return <ContactPage onBookAudit={() => openBookingModal()} />;
+      case '/privacy-policy':
+        return <PrivacyPolicyPage />;
+      case '/terms-and-conditions':
+        return <TermsAndConditionsPage />;
       default:
         return <NotFoundPage onBookAudit={() => openBookingModal()} />;
     }
@@ -118,8 +137,6 @@ function AppShell() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onBookAudit={() => openBookingModal()}
-          onSelectService={(category) => openBookingModal(category)}
-          onOpenCaseStudy={(study) => setActiveCaseStudy(study)}
         />
 
         <main id="main-content">{renderMainContent()}</main>

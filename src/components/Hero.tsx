@@ -101,7 +101,7 @@ export function Hero({ onBookDiscovery }: HeroProps) {
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="text-xs sm:text-[0.82rem] font-medium tracking-[0.06em] text-[#7E7970] dark:text-[#98959F]"
         >
-          Sherin Tech Lab · Your Fractional Tech &amp; Growth Department
+          Sherin Tech Lab · Digital Engineering &amp; Business Growth Agency
         </motion.p>
 
         {/* Cross-Morphing Company Headline inside a single semantic H1 */}
@@ -137,10 +137,10 @@ export function Hero({ onBookDiscovery }: HeroProps) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto mt-5 max-w-[54ch] text-[clamp(1rem,1.5vw,1.15rem)] leading-[1.68] text-[#5C5852] dark:text-[#98959F] [text-wrap:pretty]"
+          className="mx-auto mt-5 max-w-[56ch] text-[clamp(1rem,1.5vw,1.15rem)] leading-[1.68] text-[#5C5852] dark:text-[#98959F] [text-wrap:pretty]"
         >
-          We build high-converting websites, AI bots, and ad systems that turn low-reach startups
-          into market leaders.
+          We help startups, entrepreneurs, and growing businesses scale through custom websites,
+          e-commerce, digital marketing, AI solutions, custom software, and business automation.
         </motion.p>
 
         <motion.div
@@ -150,14 +150,14 @@ export function Hero({ onBookDiscovery }: HeroProps) {
           className="mt-9 flex flex-wrap items-center justify-center gap-4 sm:gap-5"
         >
           <PremiumButton variant="solid-glow" size="hero" onClick={onBookDiscovery}>
-            Book a Discovery Call
+            Get Started
           </PremiumButton>
 
           <AppLink
-            to="/work"
+            to="/services"
             className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full border border-[#141311]/15 dark:border-white/[0.1] bg-white/75 dark:bg-[#101116]/75 px-6 text-[0.93rem] font-medium text-[#141311] dark:text-[#F4F1EA] whitespace-nowrap shrink-0 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#9A681C]/50 dark:hover:border-[#E9B25E]/35 hover:bg-white dark:hover:bg-[#14151B] group"
           >
-            <span>See Our Work</span>
+            <span>Explore Services</span>
             <ArrowRight className="h-4 w-4 text-[#5C5852] dark:text-[#98959F] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#9A681C] dark:group-hover:text-[#F8DCA6]" />
           </AppLink>
         </motion.div>
@@ -168,7 +168,7 @@ export function Hero({ onBookDiscovery }: HeroProps) {
           transition={{ duration: 0.7, delay: 0.3 }}
           className="mt-5 text-[0.82rem] text-[#7E7970] dark:text-[#6E6B76]"
         >
-          A 30-minute technical call and fixed-scope quote. No bloated retainers.
+          A free 30-minute technical call and fixed-scope quote. No bloated retainers.
         </motion.p>
       </div>
 

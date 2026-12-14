@@ -178,12 +178,21 @@ async function startServer() {
     const distDir = path.join(__dirname, 'dist');
     const knownStaticRoutes = new Set([
       '/',
+      '/about',
       '/services',
+      '/services/web-development',
+      '/services/ecommerce-development',
+      '/services/digital-marketing',
+      '/services/business-automation',
+      '/services/ai-solutions',
+      '/services/custom-software',
+      '/services/technology-consulting',
       '/process',
       '/work',
-      '/about',
       '/faq',
       '/contact',
+      '/privacy-policy',
+      '/terms-and-conditions',
     ]);
 
     app.use(express.static(distDir, { redirect: false }));

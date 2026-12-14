@@ -1,10 +1,17 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUp, CheckCircle2, Instagram, Loader2, MessageCircle } from 'lucide-react';
+import {
+  ArrowUp,
+  CheckCircle2,
+  Instagram,
+  Loader2,
+  MessageCircle,
+} from 'lucide-react';
 import {
   SITE_EMAIL,
   SITE_INSTAGRAM_URL,
   SITE_WHATSAPP_URL,
 } from '../data/seoConfig';
+import { DETAILED_SERVICES } from '../data/servicesCatalog';
 import { AppLink } from '../lib/router';
 
 interface FooterProps {
@@ -14,7 +21,10 @@ interface FooterProps {
 export function Footer({ onBookAudit }: FooterProps) {
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
 
   const currentYear = new Date().getFullYear();
 
@@ -45,7 +55,10 @@ export function Footer({ onBookAudit }: FooterProps) {
     } catch (err) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Subscription failed. Please try again.',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Subscription failed. Please try again.',
       });
     } finally {
       setSubmitting(false);
@@ -55,7 +68,7 @@ export function Footer({ onBookAudit }: FooterProps) {
   return (
     <footer className="border-t border-[#E5DFD3] dark:border-[#1A1B21] pt-14 pb-8">
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.75fr_0.75fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.95fr_0.7fr_1fr]">
           {/* Brand & Verified Socials */}
           <div>
             <AppLink
@@ -86,9 +99,9 @@ export function Footer({ onBookAudit }: FooterProps) {
             </AppLink>
 
             <p className="mt-4 max-w-[34ch] text-sm leading-[1.68] text-[#5C5852] dark:text-[#98959F]">
-              Your fractional tech and growth department—helping startups and growing businesses
-              ship high-converting websites, AI automation, custom software, and scalable ad
-              systems.
+              Sherin Tech Lab is a Digital Engineering &amp; Business Growth Agency helping
+              startups and SMBs scale through websites, e-commerce, AI solutions, business
+              automation, and digital marketing.
             </p>
 
             <div className="mt-5 flex items-center gap-2.5">
@@ -113,44 +126,30 @@ export function Footer({ onBookAudit }: FooterProps) {
             </div>
           </div>
 
-          {/* Services Column */}
+          {/* Services Column — All 7 Individual Service Pages */}
           <nav aria-label="Services navigation">
             <p className="mb-4 text-xs font-semibold tracking-[0.04em] text-[#141311] dark:text-[#F4F1EA]">
               Services
             </p>
-            <ul className="space-y-2.5 text-sm text-[#5C5852] dark:text-[#98959F]">
+            <ul className="space-y-2 text-sm text-[#5C5852] dark:text-[#98959F]">
               <li>
                 <AppLink
-                  to="/services#websites"
-                  className="transition-colors hover:text-[#141311] dark:hover:text-[#F4F1EA]"
+                  to="/services"
+                  className="font-medium text-[#141311] dark:text-[#F4F1EA] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
                 >
-                  Custom web development
+                  All services overview
                 </AppLink>
               </li>
-              <li>
-                <AppLink
-                  to="/services#ai-bots"
-                  className="transition-colors hover:text-[#141311] dark:hover:text-[#F4F1EA]"
-                >
-                  AI chatbots &amp; WhatsApp bots
-                </AppLink>
-              </li>
-              <li>
-                <AppLink
-                  to="/services#custom-software"
-                  className="transition-colors hover:text-[#141311] dark:hover:text-[#F4F1EA]"
-                >
-                  Custom software
-                </AppLink>
-              </li>
-              <li>
-                <AppLink
-                  to="/services#digital-ads"
-                  className="transition-colors hover:text-[#141311] dark:hover:text-[#F4F1EA]"
-                >
-                  Digital ads &amp; growth
-                </AppLink>
-              </li>
+              {DETAILED_SERVICES.map((service) => (
+                <li key={service.slug}>
+                  <AppLink
+                    to={service.path}
+                    className="transition-colors hover:text-[#141311] dark:hover:text-[#F4F1EA]"
+                  >
+                    {service.shortName}
+                  </AppLink>
+                </li>
+              ))}
             </ul>
           </nav>
 
@@ -159,7 +158,15 @@ export function Footer({ onBookAudit }: FooterProps) {
             <p className="mb-4 text-xs font-semibold tracking-[0.04em] text-[#141311] dark:text-[#F4F1EA]">
               Company
             </p>
-            <ul className="space-y-2.5 text-sm text-[#5C5852] dark:text-[#98959F]">
+            <ul className="space-y-2 text-sm text-[#5C5852] dark:text-[#98959F]">
+              <li>
+                <AppLink
+                  to="/"
+                  className="transition-colors hover:text-[#141311] dark:hover:text-[#F4F1EA]"
+                >
+                  Home
+                </AppLink>
+              </li>
               <li>
                 <AppLink
                   to="/about"
@@ -181,7 +188,7 @@ export function Footer({ onBookAudit }: FooterProps) {
                   to="/work"
                   className="transition-colors hover:text-[#141311] dark:hover:text-[#F4F1EA]"
                 >
-                  Our work
+                  Selected work
                 </AppLink>
               </li>
               <li>
@@ -206,7 +213,7 @@ export function Footer({ onBookAudit }: FooterProps) {
                   onClick={onBookAudit}
                   className="text-left transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6] cursor-pointer"
                 >
-                  Book free audit
+                  Get started
                 </button>
               </li>
             </ul>
@@ -221,7 +228,11 @@ export function Footer({ onBookAudit }: FooterProps) {
               One practical email a month: systems we shipped and conversion bottlenecks worth
               fixing.
             </p>
-            <form onSubmit={handleQuickCapture} noValidate className="mt-3.5 flex gap-2">
+            <form
+              onSubmit={handleQuickCapture}
+              noValidate
+              className="mt-3.5 flex gap-2"
+            >
               <label htmlFor="footer-email" className="sr-only">
                 Email address
               </label>
@@ -240,7 +251,11 @@ export function Footer({ onBookAudit }: FooterProps) {
                 disabled={submitting}
                 className="inline-flex h-11 items-center justify-center rounded-[9px] bg-[#141311] dark:bg-gradient-to-b dark:from-[#F6D49B] dark:to-[#E9B25E] px-4 text-xs font-semibold text-[#FAF7F2] dark:text-[#1B1305] whitespace-nowrap shrink-0 transition-transform hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
               >
-                {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Subscribe'}
+                {submitting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  'Subscribe'
+                )}
               </button>
             </form>
 
@@ -253,7 +268,9 @@ export function Footer({ onBookAudit }: FooterProps) {
                     : 'text-red-700 dark:text-red-300'
                 }`}
               >
-                {feedback.type === 'ok' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                {feedback.type === 'ok' && (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                )}
                 <span>{feedback.text}</span>
               </p>
             )}
@@ -261,23 +278,39 @@ export function Footer({ onBookAudit }: FooterProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DFD3] dark:border-[#1A1B21] pt-6 text-xs text-[#7E7970] dark:text-[#6E6B76]">
-          <span>© {currentYear} Sherin Tech Lab. All rights reserved.</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span>© {currentYear} Sherin Tech Lab. All rights reserved.</span>
+            <AppLink
+              to="/privacy-policy"
+              className="text-[#5C5852] dark:text-[#98959F] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+            >
+              Privacy Policy
+            </AppLink>
+            <AppLink
+              to="/terms-and-conditions"
+              className="text-[#5C5852] dark:text-[#98959F] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+            >
+              Terms &amp; Conditions
+            </AppLink>
+          </div>
 
-          <a
-            href={`mailto:${SITE_EMAIL}`}
-            className="text-[#5C5852] dark:text-[#98959F] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
-          >
-            {SITE_EMAIL}
-          </a>
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href={`mailto:${SITE_EMAIL}`}
+              className="text-[#5C5852] dark:text-[#98959F] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+            >
+              {SITE_EMAIL}
+            </a>
 
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex items-center gap-1.5 text-[#5C5852] dark:text-[#98959F] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6] group cursor-pointer"
-          >
-            <span>Back to top</span>
-            <ArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center gap-1.5 text-[#5C5852] dark:text-[#98959F] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6] group cursor-pointer"
+            >
+              <span>Back to top</span>
+              <ArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

@@ -8,65 +8,33 @@ import {
 import {
   ArrowRight,
   ArrowUpRight,
-  Bot,
   ChevronDown,
-  Code2,
-  LayoutTemplate,
-  Megaphone,
   Menu,
   Moon,
   Sun,
   X,
 } from 'lucide-react';
-import {
-  CASE_STUDIES,
-  SERVICES,
-  type CaseStudy,
-  type ServiceCategory,
-  type ServiceItem,
-} from '../data/agencyData';
-import { normalizePathname } from '../data/seoConfig';
+import { normalizePathname, SITE_EMAIL } from '../data/seoConfig';
+import { DETAILED_SERVICES } from '../data/servicesCatalog';
 import { AppLink, useRouter } from '../lib/router';
+import { CatalogServiceIcon } from './ServiceDetailPage';
 import { PremiumButton } from './PremiumButton';
 
 interface NavbarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onBookAudit: () => void;
-  onSelectService: (category: ServiceCategory) => void;
-  onOpenCaseStudy: (study: CaseStudy) => void;
 }
 
-type DropdownKey = 'services' | 'work' | null;
-
-function DropdownServiceIcon({ name }: { name: ServiceItem['iconName'] }) {
-  const cls = 'h-4 w-4 text-[#9A681C] dark:text-[#E9B25E] shrink-0';
-  switch (name) {
-    case 'layout':
-      return <LayoutTemplate className={cls} />;
-    case 'bot':
-      return <Bot className={cls} />;
-    case 'code':
-      return <Code2 className={cls} />;
-    case 'megaphone':
-      return <Megaphone className={cls} />;
-  }
-}
-
-export function Navbar({
-  theme,
-  onToggleTheme,
-  onBookAudit,
-  onSelectService,
-  onOpenCaseStudy,
-}: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, onBookAudit }: NavbarProps) {
   const { pathname } = useRouter();
   const currentPath = normalizePathname(pathname);
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<DropdownKey>(null);
+  const [servicesOpen, setServicesOpen] = useState(false);
 
   const closeTimerRef = useRef<number | null>(null);
   const navContainerRef = useRef<HTMLDivElement>(null);
@@ -76,7 +44,7 @@ export function Navbar({
     const previous = scrollY.getPrevious() ?? 0;
     setScrolled(latest > 16);
 
-    if (mobileOpen || activeDropdown !== null) {
+    if (mobileOpen || servicesOpen) {
       setHidden(false);
       return;
     }
@@ -92,7 +60,7 @@ export function Navbar({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileOpen(false);
-        setActiveDropdown(null);
+        setServicesOpen(false);
       }
     };
     const onPointerDown = (event: MouseEvent) => {
@@ -100,7 +68,7 @@ export function Navbar({
         navContainerRef.current &&
         !navContainerRef.current.contains(event.target as Node)
       ) {
-        setActiveDropdown(null);
+        setServicesOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -118,12 +86,12 @@ export function Navbar({
     };
   }, [mobileOpen]);
 
-  function openMenu(key: DropdownKey) {
+  function openServicesMenu() {
     if (closeTimerRef.current) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    setActiveDropdown(key);
+    setServicesOpen(true);
   }
 
   function scheduleClose() {
@@ -131,8 +99,8 @@ export function Navbar({
       window.clearTimeout(closeTimerRef.current);
     }
     closeTimerRef.current = window.setTimeout(() => {
-      setActiveDropdown(null);
-    }, 130);
+      setServicesOpen(false);
+    }, 140);
   }
 
   function cancelClose() {
@@ -142,11 +110,13 @@ export function Navbar({
     }
   }
 
-  const showBorder = scrolled || activeDropdown !== null;
+  const showBorder = scrolled || servicesOpen;
+  const isServicesActive =
+    currentPath === '/services' || currentPath.startsWith('/services/');
 
-  const navLinkClass = (path: string, isDropdownOpen = false) =>
-    `inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap shrink-0 rounded-full transition-colors duration-200 ${
-      isDropdownOpen || currentPath === path
+  const navLinkClass = (isActive: boolean) =>
+    `inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 rounded-full transition-colors duration-200 ${
+      isActive
         ? 'text-[#141311] dark:text-[#F8DCA6] bg-[#141311]/[0.05] dark:bg-white/[0.06]'
         : 'text-[#5C5852] dark:text-[#98959F] hover:text-[#141311] dark:hover:text-[#F4F1EA]'
     }`;
@@ -163,7 +133,7 @@ export function Navbar({
         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         onMouseLeave={scheduleClose}
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
-          activeDropdown !== null
+          servicesOpen
             ? 'bg-[#FAF7F2]/98 dark:bg-[#0B0C10]/98 backdrop-blur-2xl'
             : scrolled
               ? 'bg-[#FAF7F2]/88 dark:bg-[#08080A]/88 backdrop-blur-xl'
@@ -174,7 +144,6 @@ export function Navbar({
             : 'border-b border-transparent'
         }`}
       >
-        {/* Top Row (Full-Width Architectural Header) */}
         <header
           aria-label="Primary Navigation"
           className="mx-auto flex h-16 md:h-[72px] w-full max-w-[1180px] items-center justify-between gap-4 lg:gap-8 px-5 sm:px-8 lg:px-10"
@@ -182,7 +151,7 @@ export function Navbar({
           {/* Zone 1: Brand Logo */}
           <AppLink
             to="/"
-            onClick={() => setActiveDropdown(null)}
+            onClick={() => setServicesOpen(false)}
             className="flex items-center whitespace-nowrap shrink-0 group py-1"
             aria-label="Sherin Tech Lab — Home"
           >
@@ -206,108 +175,95 @@ export function Navbar({
             />
           </AppLink>
 
-          {/* Zone 2: Clean Single-Line Crawlable Nav Links with Mega-Dropdowns */}
-          <nav className="hidden md:flex items-center gap-0.5 lg:gap-1" aria-label="Main navigation">
+          {/* Zone 2: Clean Single-Line Nav Links (Home | About | Services dropdown | Contact) */}
+          <nav
+            className="hidden md:flex items-center gap-1 lg:gap-2"
+            aria-label="Main navigation"
+          >
             <AppLink
-              to="/services"
-              onMouseEnter={() => openMenu('services')}
-              onClick={() => setActiveDropdown(null)}
-              aria-current={currentPath === '/services' ? 'page' : undefined}
-              className={navLinkClass('/services', activeDropdown === 'services')}
+              to="/"
+              onMouseEnter={() => setServicesOpen(false)}
+              onClick={() => setServicesOpen(false)}
+              aria-current={currentPath === '/' ? 'page' : undefined}
+              className={navLinkClass(currentPath === '/')}
             >
-              <span>Services</span>
-              <ChevronDown
-                aria-hidden="true"
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  activeDropdown === 'services' ? 'rotate-180' : ''
-                }`}
-              />
-            </AppLink>
-
-            <AppLink
-              to="/process"
-              onMouseEnter={() => setActiveDropdown(null)}
-              onClick={() => setActiveDropdown(null)}
-              aria-current={currentPath === '/process' ? 'page' : undefined}
-              className={navLinkClass('/process')}
-            >
-              Process
-            </AppLink>
-
-            <AppLink
-              to="/work"
-              onMouseEnter={() => openMenu('work')}
-              onClick={() => setActiveDropdown(null)}
-              aria-current={currentPath === '/work' ? 'page' : undefined}
-              className={navLinkClass('/work', activeDropdown === 'work')}
-            >
-              <span>Work</span>
-              <ChevronDown
-                aria-hidden="true"
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  activeDropdown === 'work' ? 'rotate-180' : ''
-                }`}
-              />
+              Home
             </AppLink>
 
             <AppLink
               to="/about"
-              onMouseEnter={() => setActiveDropdown(null)}
-              onClick={() => setActiveDropdown(null)}
+              onMouseEnter={() => setServicesOpen(false)}
+              onClick={() => setServicesOpen(false)}
               aria-current={currentPath === '/about' ? 'page' : undefined}
-              className={navLinkClass('/about')}
+              className={navLinkClass(currentPath === '/about')}
             >
               About
             </AppLink>
 
-            <AppLink
-              to="/faq"
-              onMouseEnter={() => setActiveDropdown(null)}
-              onClick={() => setActiveDropdown(null)}
-              aria-current={currentPath === '/faq' ? 'page' : undefined}
-              className={navLinkClass('/faq')}
-            >
-              FAQ
-            </AppLink>
+            <div className="relative flex items-center" onMouseEnter={openServicesMenu}>
+              <AppLink
+                to="/services"
+                onClick={() => setServicesOpen(false)}
+                aria-current={currentPath === '/services' ? 'page' : undefined}
+                aria-expanded={servicesOpen}
+                className={navLinkClass(isServicesActive || servicesOpen)}
+              >
+                <span>Services</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    servicesOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </AppLink>
+            </div>
 
             <AppLink
               to="/contact"
-              onMouseEnter={() => setActiveDropdown(null)}
-              onClick={() => setActiveDropdown(null)}
+              onMouseEnter={() => setServicesOpen(false)}
+              onClick={() => setServicesOpen(false)}
               aria-current={currentPath === '/contact' ? 'page' : undefined}
-              className={navLinkClass('/contact')}
+              className={navLinkClass(currentPath === '/contact')}
             >
               Contact
             </AppLink>
           </nav>
 
-          {/* Zone 3: Theme Toggle + Editorial Primary Action */}
+          {/* Zone 3: Theme Toggle + Primary CTA */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-              title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              aria-label={
+                theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'
+              }
+              title={
+                theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'
+              }
               className="grid h-10 w-10 place-items-center rounded-full border border-[#141311]/12 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.04] text-[#5C5852] dark:text-[#F8DCA6] transition-all duration-200 hover:border-[#9A681C]/45 dark:hover:border-[#E9B25E]/40 hover:text-[#141311] dark:hover:text-white cursor-pointer"
             >
-              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              {theme === 'light' ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
             </button>
 
             <PremiumButton
               variant="underline-fill"
               size="nav"
               onClick={() => {
-                setActiveDropdown(null);
+                setServicesOpen(false);
                 onBookAudit();
               }}
             >
-              Book Free Audit
+              Get Started
             </PremiumButton>
 
             <button
               type="button"
               onClick={() => {
-                setActiveDropdown(null);
+                setServicesOpen(false);
                 setMobileOpen(true);
               }}
               aria-label="Open navigation menu"
@@ -319,11 +275,11 @@ export function Navbar({
           </div>
         </header>
 
-        {/* Smooth Unfolding Architectural Mega-Dropdown (like Antigravity video) */}
+        {/* Smooth Unfolding Architectural Services Mega-Dropdown (All 7 Services) */}
         <AnimatePresence>
-          {activeDropdown && (
+          {servicesOpen && (
             <motion.div
-              key={activeDropdown}
+              key="services-dropdown"
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
@@ -332,108 +288,79 @@ export function Navbar({
               onMouseLeave={scheduleClose}
               className="hidden md:block border-t border-[#E5DFD3]/75 dark:border-[#1A1B21]"
             >
-              <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[0.85fr_1.15fr] gap-12 px-5 sm:px-8 lg:px-10 py-8">
-                {activeDropdown === 'services' ? (
-                  <>
-                    <div className="flex flex-col justify-between">
-                      <div>
-                        <h3 className="text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] leading-snug">
-                          Engineering &amp; growth systems built for scale
-                        </h3>
-                        <p className="mt-2.5 max-w-[34ch] text-sm leading-relaxed text-[#5C5852] dark:text-[#98959F]">
-                          Choose a capability to scope your audit, or view our full 4-pillar
-                          engineering stack.
-                        </p>
-                      </div>
-                      <div className="mt-6">
-                        <AppLink
-                          to="/services"
-                          onClick={() => setActiveDropdown(null)}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#141311]/15 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] px-4 py-2 text-xs font-semibold text-[#141311] dark:text-[#F4F1EA] transition-colors hover:border-[#9A681C]/50 dark:hover:border-[#E9B25E]/40"
-                        >
-                          <span>See all services</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </AppLink>
-                      </div>
-                    </div>
+              <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[0.72fr_1.28fr] gap-10 px-5 sm:px-8 lg:px-10 py-8">
+                <div className="flex flex-col justify-between">
+                  <div>
+                    <p className="text-xs font-medium text-[#7E7970] dark:text-[#6E6B76]">
+                      Digital Engineering &amp; Business Growth
+                    </p>
+                    <h3 className="mt-2 text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] leading-snug">
+                      Seven specialized services under one roof
+                    </h3>
+                    <p className="mt-2.5 max-w-[32ch] text-sm leading-relaxed text-[#5C5852] dark:text-[#98959F]">
+                      Explore dedicated service scopes for websites, e-commerce, AI solutions,
+                      automation, custom software, marketing, and advisory.
+                    </p>
+                  </div>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <AppLink
+                      to="/services"
+                      onClick={() => setServicesOpen(false)}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#141311]/15 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] px-4 py-2 text-xs font-semibold text-[#141311] dark:text-[#F4F1EA] transition-colors hover:border-[#9A681C]/50 dark:hover:border-[#E9B25E]/40"
+                    >
+                      <span>View all services</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </AppLink>
+                    <AppLink
+                      to="/work"
+                      onClick={() => setServicesOpen(false)}
+                      className="text-xs font-semibold text-[#9A681C] dark:text-[#F8DCA6] hover:underline"
+                    >
+                      See selected work →
+                    </AppLink>
+                  </div>
+                </div>
 
-                    <div className="grid grid-cols-1 gap-1.5">
-                      <p className="mb-1 px-3 text-xs font-medium text-[#7E7970] dark:text-[#6E6B76]">
-                        Core Capabilities
-                      </p>
-                      {SERVICES.map((service) => (
-                        <button
-                          key={service.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveDropdown(null);
-                            onSelectService(service.category);
-                          }}
-                          className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#141311]/[0.04] dark:hover:bg-white/[0.05] cursor-pointer"
+                <div>
+                  <p className="mb-2 px-3 text-xs font-medium text-[#7E7970] dark:text-[#6E6B76]">
+                    Dedicated Service Pages
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {DETAILED_SERVICES.map((service) => {
+                      const activeItem = currentPath === service.path;
+                      return (
+                        <AppLink
+                          key={service.slug}
+                          to={service.path}
+                          onClick={() => setServicesOpen(false)}
+                          className={`group flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 transition-colors ${
+                            activeItem
+                              ? 'bg-[#141311]/[0.05] dark:bg-white/[0.06]'
+                              : 'hover:bg-[#141311]/[0.04] dark:hover:bg-white/[0.05]'
+                          }`}
                         >
-                          <span className="flex items-center gap-3">
-                            <DropdownServiceIcon name={service.iconName} />
-                            <span className="text-sm font-medium text-[#141311] dark:text-[#F4F1EA] group-hover:text-[#9A681C] dark:group-hover:text-[#F8DCA6]">
-                              {service.title}
+                          <span className="flex items-start gap-2.5">
+                            <span className="mt-0.5 shrink-0">
+                              <CatalogServiceIcon
+                                name={service.iconName}
+                                className="h-4 w-4 text-[#9A681C] dark:text-[#E9B25E]"
+                              />
+                            </span>
+                            <span>
+                              <span className="block text-sm font-medium text-[#141311] dark:text-[#F4F1EA] group-hover:text-[#9A681C] dark:group-hover:text-[#F8DCA6]">
+                                {service.shortName}
+                              </span>
+                              <span className="block text-xs text-[#7E7970] dark:text-[#98959F]">
+                                {service.tagline}
+                              </span>
                             </span>
                           </span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#7E7970] opacity-0 transition-all group-hover:opacity-100 group-hover:text-[#9A681C] dark:group-hover:text-[#F8DCA6]" />
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex flex-col justify-between">
-                      <div>
-                        <h3 className="text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] leading-snug">
-                          Production builds with measurable outcomes
-                        </h3>
-                        <p className="mt-2.5 max-w-[34ch] text-sm leading-relaxed text-[#5C5852] dark:text-[#98959F]">
-                          Inspect recent storefronts, custom dispatch platforms, and guardrailed AI
-                          WhatsApp bots.
-                        </p>
-                      </div>
-                      <div className="mt-6">
-                        <AppLink
-                          to="/work"
-                          onClick={() => setActiveDropdown(null)}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#141311]/15 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] px-4 py-2 text-xs font-semibold text-[#141311] dark:text-[#F4F1EA] transition-colors hover:border-[#9A681C]/50 dark:hover:border-[#E9B25E]/40"
-                        >
-                          <span>Explore selected work</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7E7970] opacity-0 transition-all group-hover:opacity-100 group-hover:text-[#9A681C] dark:group-hover:text-[#F8DCA6]" />
                         </AppLink>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-1.5">
-                      <p className="mb-1 px-3 text-xs font-medium text-[#7E7970] dark:text-[#6E6B76]">
-                        Recent Case Studies
-                      </p>
-                      {CASE_STUDIES.map((study) => (
-                        <button
-                          key={study.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveDropdown(null);
-                            onOpenCaseStudy(study);
-                          }}
-                          className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#141311]/[0.04] dark:hover:bg-white/[0.05] cursor-pointer"
-                        >
-                          <div>
-                            <span className="block text-sm font-medium text-[#141311] dark:text-[#F4F1EA] group-hover:text-[#9A681C] dark:group-hover:text-[#F8DCA6]">
-                              {study.client}
-                            </span>
-                            <span className="block text-xs text-[#7E7970] dark:text-[#98959F]">
-                              {study.kind} · {study.metric}
-                            </span>
-                          </div>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#7E7970] opacity-0 transition-all group-hover:opacity-100 group-hover:text-[#9A681C] dark:group-hover:text-[#F8DCA6]" />
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
@@ -451,18 +378,26 @@ export function Navbar({
             role="dialog"
             aria-modal="true"
             aria-label="Mobile Navigation Menu"
-            className="fixed inset-0 z-[70] bg-[#FAF7F2]/96 dark:bg-[#060608]/95 backdrop-blur-2xl transition-colors"
+            className="fixed inset-0 z-[70] overflow-y-auto bg-[#FAF7F2]/98 dark:bg-[#060608]/98 backdrop-blur-2xl transition-colors"
           >
-            <div className="mx-auto flex h-full w-full max-w-[560px] flex-col px-6 pt-7 pb-10">
+            <div className="mx-auto flex min-h-full w-full max-w-[560px] flex-col px-6 pt-7 pb-10">
               <div className="mb-8 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={onToggleTheme}
-                    aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+                    aria-label={
+                      theme === 'light'
+                        ? 'Switch to dark mode'
+                        : 'Switch to light mode'
+                    }
                     className="grid h-10 w-10 place-items-center rounded-full border border-[#141311]/12 dark:border-white/[0.12] bg-white/80 dark:bg-white/[0.05] text-[#9A681C] dark:text-[#F8DCA6] cursor-pointer"
                   >
-                    {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                    {theme === 'light' ? (
+                      <Moon className="h-4 w-4" />
+                    ) : (
+                      <Sun className="h-4 w-4" />
+                    )}
                   </button>
                   <img
                     src="/assets/sherin-logo-light.png"
@@ -494,30 +429,83 @@ export function Navbar({
               </div>
 
               <nav aria-label="Mobile navigation" className="flex flex-col">
-                {[
-                  { label: 'Services', to: '/services' },
-                  { label: 'Our Process', to: '/process' },
-                  { label: 'Our Work', to: '/work' },
-                  { label: 'About Us', to: '/about' },
-                  { label: 'FAQ', to: '/faq' },
-                  { label: 'Contact Us', to: '/contact' },
-                ].map((link, index) => (
-                  <motion.div
-                    key={link.to}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.04 * index, duration: 0.25 }}
-                  >
+                <AppLink
+                  to="/"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between border-b border-[#E5DFD3] dark:border-[#1A1B21] py-3.5 text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+                >
+                  <span>Home</span>
+                  <ArrowUpRight className="h-5 w-5 text-[#5C5852] dark:text-[#98959F]" />
+                </AppLink>
+
+                <AppLink
+                  to="/about"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between border-b border-[#E5DFD3] dark:border-[#1A1B21] py-3.5 text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+                >
+                  <span>About Us</span>
+                  <ArrowUpRight className="h-5 w-5 text-[#5C5852] dark:text-[#98959F]" />
+                </AppLink>
+
+                {/* Services Expandable Section */}
+                <div className="border-b border-[#E5DFD3] dark:border-[#1A1B21]">
+                  <div className="flex items-center justify-between py-3.5">
                     <AppLink
-                      to={link.to}
+                      to="/services"
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center justify-between border-b border-[#E5DFD3] dark:border-[#1A1B21] py-3.5 text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+                      className="text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
                     >
-                      <span>{link.label}</span>
-                      <ArrowUpRight className="h-5 w-5 text-[#5C5852] dark:text-[#98959F]" />
+                      Services
                     </AppLink>
-                  </motion.div>
-                ))}
+                    <button
+                      type="button"
+                      onClick={() => setMobileServicesOpen((prev) => !prev)}
+                      aria-expanded={mobileServicesOpen}
+                      aria-label="Toggle service pages"
+                      className="grid h-9 w-9 place-items-center rounded-full border border-[#E5DFD3] dark:border-[#24242C] text-[#5C5852] dark:text-[#98959F] cursor-pointer"
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-200 ${
+                          mobileServicesOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {mobileServicesOpen && (
+                    <div className="mb-3 space-y-1 pl-2">
+                      {DETAILED_SERVICES.map((service) => (
+                        <AppLink
+                          key={service.slug}
+                          to={service.path}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-[#5C5852] dark:text-[#98959F] hover:bg-[#141311]/[0.04] dark:hover:bg-white/[0.04] hover:text-[#141311] dark:hover:text-[#F4F1EA]"
+                        >
+                          <span>{service.name}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </AppLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <AppLink
+                  to="/work"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between border-b border-[#E5DFD3] dark:border-[#1A1B21] py-3.5 text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+                >
+                  <span>Our Work</span>
+                  <ArrowUpRight className="h-5 w-5 text-[#5C5852] dark:text-[#98959F]" />
+                </AppLink>
+
+                <AppLink
+                  to="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between border-b border-[#E5DFD3] dark:border-[#1A1B21] py-3.5 text-xl font-medium tracking-[-0.03em] text-[#141311] dark:text-[#F4F1EA] transition-colors hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
+                >
+                  <span>Contact</span>
+                  <ArrowUpRight className="h-5 w-5 text-[#5C5852] dark:text-[#98959F]" />
+                </AppLink>
               </nav>
 
               <div className="mt-8">
@@ -530,17 +518,17 @@ export function Navbar({
                     onBookAudit();
                   }}
                 >
-                  Book Free Audit
+                  Get Started
                 </PremiumButton>
               </div>
 
               <div className="mt-auto pt-8 text-sm text-[#5C5852] dark:text-[#98959F]">
                 <p>Prefer email?</p>
                 <a
-                  href="mailto:info.sherintechlab@gmail.com"
+                  href={`mailto:${SITE_EMAIL}`}
                   className="mt-1 inline-block text-base font-semibold tracking-[-0.015em] text-[#141311] dark:text-[#F4F1EA] hover:text-[#9A681C] dark:hover:text-[#F8DCA6]"
                 >
-                  info.sherintechlab@gmail.com
+                  {SITE_EMAIL}
                 </a>
               </div>
             </div>

@@ -6,7 +6,6 @@ import {
   COMMITMENTS,
   FAQS,
   PROCESS_STEPS,
-  SERVICES,
   TRUST_PLATFORMS,
 } from '../src/data/agencyData';
 import {
@@ -15,15 +14,23 @@ import {
   PAGE_SEO,
   SITE_EMAIL,
   SITE_INSTAGRAM_URL,
+  SITE_LASTMOD,
   SITE_NAME,
   SITE_OG_IMAGE_URL,
   SITE_PHONE_DISPLAY,
   SITE_TAGLINE,
+  SITE_URL,
   SITE_WHATSAPP_URL,
   buildPageJsonLd,
   getCanonicalUrl,
   type RoutePath,
 } from '../src/data/seoConfig';
+import {
+  DETAILED_SERVICES,
+  INDUSTRIES_SERVED,
+  getServiceByPath,
+  type DetailedService,
+} from '../src/data/servicesCatalog';
 
 function escapeHtml(value: string): string {
   return value
@@ -45,32 +52,38 @@ function renderSharedHeader(): string {
     <a href="/" aria-label="Sherin Tech Lab — Home">
       <img src="/assets/sherin-logo-light.png" alt="Sherin Tech Lab logo" width="285" height="148" class="h-10 w-auto object-contain" />
     </a>
-    <nav aria-label="Main navigation" class="flex flex-wrap items-center gap-4 text-sm font-medium text-[#5C5852]">
+    <nav aria-label="Main navigation" class="flex flex-wrap items-center gap-5 text-sm font-medium text-[#5C5852]">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
       <a href="/services">Services</a>
-      <a href="/process">Our Process</a>
-      <a href="/work">Our Work</a>
-      <a href="/about">About Us</a>
-      <a href="/faq">FAQ</a>
-      <a href="/contact">Contact Us</a>
+      <a href="/contact">Contact</a>
     </nav>
   </div>
 </header>`;
 }
 
 function renderSharedFooter(): string {
+  const serviceLinks = DETAILED_SERVICES.map(
+    (svc) => `<a href="${escapeHtml(svc.path)}">${escapeHtml(svc.name)}</a>`,
+  ).join(' · ');
+
   return `
 <footer class="border-t border-[#E5DFD3] bg-[#FAF7F2] py-12 text-sm text-[#5C5852]">
   <div class="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
     <p class="font-semibold text-[#141311]">${escapeHtml(SITE_NAME)} — ${escapeHtml(SITE_TAGLINE)}</p>
     <p class="mt-2">Email: <a href="mailto:${escapeHtml(SITE_EMAIL)}">${escapeHtml(SITE_EMAIL)}</a> · WhatsApp: <a href="${escapeHtml(SITE_WHATSAPP_URL)}">${escapeHtml(SITE_PHONE_DISPLAY)}</a> · Instagram: <a href="${escapeHtml(SITE_INSTAGRAM_URL)}">@sherintechlab</a></p>
-    <nav aria-label="Footer navigation" class="mt-4 flex flex-wrap gap-4">
+    <nav aria-label="Services navigation" class="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+      <a href="/services">All Services</a> · ${serviceLinks}
+    </nav>
+    <nav aria-label="Footer navigation" class="mt-3 flex flex-wrap gap-4 text-xs">
       <a href="/">Home</a>
-      <a href="/services">Services</a>
-      <a href="/process">Our Process</a>
-      <a href="/work">Our Work</a>
       <a href="/about">About Us</a>
+      <a href="/process">Our Process</a>
+      <a href="/work">Selected Work</a>
       <a href="/faq">FAQ</a>
       <a href="/contact">Contact Us</a>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/terms-and-conditions">Terms &amp; Conditions</a>
     </nav>
   </div>
 </footer>`;
@@ -89,13 +102,113 @@ function renderBreadcrumbsHtml(route: RoutePath): string {
   return `<nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#7E7970]"><ol class="flex flex-wrap gap-2">${items}</ol></nav>`;
 }
 
+function renderServiceDetailBodyHtml(service: DetailedService): string {
+  const related = DETAILED_SERVICES.filter((item) =>
+    service.relatedSlugs.includes(item.slug),
+  );
+
+  const problemsHtml = service.problems
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join('');
+  const solutionsHtml = service.solutions
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join('');
+  const deliverablesHtml = service.deliverables
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join('');
+  const benefitsHtml = service.benefits
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join('');
+  const processHtml = service.process
+    .map(
+      (step) => `
+      <article class="border-t border-[#E5DFD3] py-4">
+        <h3 class="text-base font-semibold text-[#141311]">${escapeHtml(step.step)}. ${escapeHtml(step.title)}</h3>
+        <p class="mt-1 text-sm text-[#5C5852]">${escapeHtml(step.detail)}</p>
+      </article>`,
+    )
+    .join('');
+  const faqsHtml = service.faqs
+    .map(
+      (faq) => `
+      <div class="border-t border-[#E5DFD3] py-4">
+        <h3 class="text-base font-semibold text-[#141311]">${escapeHtml(faq.question)}</h3>
+        <p class="mt-1 text-sm text-[#5C5852]">${escapeHtml(faq.answer)}</p>
+      </div>`,
+    )
+    .join('');
+  const relatedHtml = related
+    .map(
+      (item) => `
+      <article class="rounded-xl border border-[#E5DFD3] bg-white p-5">
+        <h3 class="text-base font-semibold text-[#141311]"><a href="${escapeHtml(item.path)}">${escapeHtml(item.name)}</a></h3>
+        <p class="mt-1 text-sm text-[#5C5852]">${escapeHtml(item.summary)}</p>
+      </article>`,
+    )
+    .join('');
+
+  return `
+${renderSharedHeader()}
+<main id="main-content" class="mx-auto max-w-[1180px] px-5 py-16 sm:px-8 lg:px-10">
+  ${renderBreadcrumbsHtml(service.path)}
+  <p class="text-xs font-medium text-[#7E7970]">${escapeHtml(service.name)} · ${escapeHtml(service.investmentNote)}</p>
+  <h1 class="mt-3 text-4xl font-medium text-[#141311]">${escapeHtml(service.heroTitle)}</h1>
+  <p class="mt-4 max-w-[64ch] text-base text-[#5C5852]">${escapeHtml(service.heroDescription)}</p>
+  <p class="mt-5 text-sm"><a href="/contact">Get a Fixed-Scope Quote</a> · <a href="${escapeHtml(SITE_WHATSAPP_URL)}">Chat on WhatsApp</a></p>
+
+  <section class="mt-12 grid gap-8 md:grid-cols-2">
+    <div>
+      <h2 class="text-2xl font-medium text-[#141311]">Problems we solve</h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 text-sm text-[#5C5852]">${problemsHtml}</ul>
+    </div>
+    <div>
+      <h2 class="text-2xl font-medium text-[#141311]">Our solution</h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 text-sm text-[#5C5852]">${solutionsHtml}</ul>
+    </div>
+  </section>
+
+  <section class="mt-12 grid gap-8 md:grid-cols-2">
+    <div>
+      <h2 class="text-2xl font-medium text-[#141311]">What is included</h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 text-sm text-[#5C5852]">${deliverablesHtml}</ul>
+    </div>
+    <div>
+      <h2 class="text-2xl font-medium text-[#141311]">Key business benefits</h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 text-sm text-[#5C5852]">${benefitsHtml}</ul>
+    </div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="text-2xl font-medium text-[#141311]">How we deliver ${escapeHtml(service.name)}</h2>
+    <div class="mt-4 grid gap-6 md:grid-cols-2">${processHtml}</div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="text-2xl font-medium text-[#141311]">Frequently Asked Questions</h2>
+    <div class="mt-4">${faqsHtml}</div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="text-2xl font-medium text-[#141311]">Related services</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-3">${relatedHtml}</div>
+  </section>
+</main>
+${renderSharedFooter()}`;
+}
+
 function renderRouteBodyHtml(route: RoutePath): string {
-  const servicesHtml = SERVICES.map(
+  const matchedService = getServiceByPath(route);
+  if (matchedService) {
+    return renderServiceDetailBodyHtml(matchedService);
+  }
+
+  const allServicesCardsHtml = DETAILED_SERVICES.map(
     (s) => `
       <article class="rounded-2xl border border-[#E5DFD3] bg-white p-6">
-        <h3 class="text-lg font-semibold text-[#141311]">${escapeHtml(s.title)}</h3>
-        <p class="mt-2 text-sm text-[#5C5852]">${escapeHtml(s.description)}</p>
-        <p class="mt-3 text-xs text-[#7E7970]">${escapeHtml(s.capabilities.join(' · '))}</p>
+        <h3 class="text-lg font-semibold text-[#141311]"><a href="${escapeHtml(s.path)}">${escapeHtml(s.name)}</a></h3>
+        <p class="mt-1 text-xs font-medium text-[#9A681C]">${escapeHtml(s.tagline)} · ${escapeHtml(s.investmentNote)}</p>
+        <p class="mt-2 text-sm text-[#5C5852]">${escapeHtml(s.summary)}</p>
+        <p class="mt-3 text-xs"><a href="${escapeHtml(s.path)}">Explore ${escapeHtml(s.shortName)} →</a></p>
       </article>`,
   ).join('');
 
@@ -128,6 +241,14 @@ function renderRouteBodyHtml(route: RoutePath): string {
       </div>`,
   ).join('');
 
+  const industriesHtml = INDUSTRIES_SERVED.map(
+    (ind) => `
+      <article class="border-b border-[#E5DFD3] py-4">
+        <h3 class="text-base font-semibold text-[#141311]">${escapeHtml(ind.name)}</h3>
+        <p class="mt-1 text-sm text-[#5C5852]">${escapeHtml(ind.description)}</p>
+      </article>`,
+  ).join('');
+
   const faqsHtml = FAQS.map(
     (f) => `
       <div class="border-t border-[#E5DFD3] py-5">
@@ -142,17 +263,17 @@ function renderRouteBodyHtml(route: RoutePath): string {
 ${renderSharedHeader()}
 <main id="main-content" class="mx-auto max-w-[1180px] px-5 py-16 sm:px-8 lg:px-10">
   <section class="text-center">
-    <p class="text-xs font-medium text-[#7E7970]">Sherin Tech Lab · Your Fractional Tech &amp; Growth Department</p>
+    <p class="text-xs font-medium text-[#7E7970]">Sherin Tech Lab · Digital Engineering &amp; Business Growth Agency</p>
     <h1 class="mt-4 text-4xl font-medium text-[#141311]">Where Intelligence Meets Innovation</h1>
-    <p class="mx-auto mt-4 max-w-[54ch] text-base text-[#5C5852]">We build high-converting websites, AI bots, and ad systems that turn low-reach startups into market leaders.</p>
-    <p class="mt-6"><a href="/contact">Book a Discovery Call</a> · <a href="/work">See Our Work</a></p>
+    <p class="mx-auto mt-4 max-w-[58ch] text-base text-[#5C5852]">We engineer fast websites, e-commerce stores, AI solutions, business automation, and digital marketing systems that help startups and SMBs scale.</p>
+    <p class="mt-6"><a href="/contact">Get Started</a> · <a href="/services">Explore Services</a></p>
   </section>
-  <section aria-label="Services" class="mt-16">
-    <h2 class="text-2xl font-medium text-[#141311]">Four things we do exceptionally well.</h2>
-    <div class="mt-6 grid gap-4 md:grid-cols-2">${servicesHtml}</div>
-    <p class="mt-4"><a href="/services">Explore all digital engineering &amp; AI automation services</a></p>
+  <section aria-label="Services Overview" class="mt-16">
+    <h2 class="text-2xl font-medium text-[#141311]">Seven services built to scale your business.</h2>
+    <div class="mt-6 grid gap-4 md:grid-cols-2">${allServicesCardsHtml}</div>
+    <p class="mt-4"><a href="/services">View all services &amp; detailed scopes</a></p>
   </section>
-  <section aria-label="Our Process" class="mt-16">
+  <section aria-label="Our Working Process" class="mt-16">
     <h2 class="text-2xl font-medium text-[#141311]">A process built to remove surprises.</h2>
     <div class="mt-4">${processHtml}</div>
     <p class="mt-4"><a href="/process">Learn more about our 3-stage delivery process</a></p>
@@ -161,9 +282,13 @@ ${renderSharedHeader()}
     <h2 class="text-2xl font-medium text-[#141311]">Work that had to hold up in production.</h2>
     <div class="mt-4">${workHtml}</div>
   </section>
-  <section aria-label="Commitments" class="mt-16">
-    <h2 class="text-2xl font-medium text-[#141311]">How we work, in four commitments.</h2>
+  <section aria-label="Why Choose Sherin Tech Lab" class="mt-16">
+    <h2 class="text-2xl font-medium text-[#141311]">Why businesses choose Sherin Tech Lab.</h2>
     <div class="mt-6 grid gap-6 md:grid-cols-4">${commitmentsHtml}</div>
+  </section>
+  <section aria-label="Industries We Serve" class="mt-16">
+    <h2 class="text-2xl font-medium text-[#141311]">Industries we engineer for.</h2>
+    <div class="mt-4 grid gap-6 md:grid-cols-3">${industriesHtml}</div>
   </section>
   <section aria-label="Frequently Asked Questions" class="mt-16">
     <h2 class="text-2xl font-medium text-[#141311]">Questions worth asking.</h2>
@@ -182,10 +307,42 @@ ${renderSharedHeader()}
 <main id="main-content" class="mx-auto max-w-[1180px] px-5 py-16 sm:px-8 lg:px-10">
   ${renderBreadcrumbsHtml('/services')}
   <h1 class="text-4xl font-medium text-[#141311]">Digital Engineering &amp; Business Growth Services</h1>
-  <p class="mt-4 max-w-[60ch] text-base text-[#5C5852]">As your fractional tech and growth department, Sherin Tech Lab builds custom websites (₹6,000–₹25,000), AI chatbots and WhatsApp automation (₹12,000–₹40,000), custom software, and performance advertising systems for startups and small-to-medium businesses.</p>
+  <p class="mt-4 max-w-[64ch] text-base text-[#5C5852]">Sherin Tech Lab delivers seven specialized technology and growth services for startups and SMBs—from custom websites (₹6,000–₹25,000) and e-commerce storefronts to AI solutions, business automation, and custom software (₹12,000–₹40,000).</p>
   <section class="mt-12">
-    <h2 class="text-2xl font-medium text-[#141311]">Four core engineering &amp; growth capabilities</h2>
-    <div class="mt-6 grid gap-4 md:grid-cols-2">${servicesHtml}</div>
+    <h2 class="text-2xl font-medium text-[#141311]">All Seven Services</h2>
+    <div class="mt-6 grid gap-4 md:grid-cols-2">${allServicesCardsHtml}</div>
+  </section>
+</main>
+${renderSharedFooter()}`;
+
+    case '/about':
+      return `
+${renderSharedHeader()}
+<main id="main-content" class="mx-auto max-w-[1180px] px-5 py-16 sm:px-8 lg:px-10">
+  ${renderBreadcrumbsHtml('/about')}
+  <h1 class="text-4xl font-medium text-[#141311]">Your Fractional Tech &amp; Growth Department</h1>
+  <p class="mt-4 max-w-[64ch] text-base text-[#5C5852]">Sherin Tech Lab is a Digital Engineering and Business Growth Agency helping startups, entrepreneurs, and small-to-medium businesses in Mohali, across India, and globally build websites, AI solutions, business automation, and digital marketing systems.</p>
+  <section class="mt-10">
+    <h2 class="text-2xl font-medium text-[#141311]">Our Story</h2>
+    <p class="mt-2 text-sm text-[#5C5852]">We built Sherin Tech Lab to close the gap between disconnected web designers, slow agencies, and expensive enterprise consultancies—giving founders direct access to engineers who connect clean code to real customer acquisition.</p>
+  </section>
+  <section class="mt-10 grid gap-6 md:grid-cols-2">
+    <div>
+      <h2 class="text-xl font-medium text-[#141311]">Our Mission</h2>
+      <p class="mt-2 text-sm text-[#5C5852]">Make high-grade web engineering, practical AI automation, and measurable digital growth accessible to ambitious startups and SMBs through transparent, fixed-scope execution.</p>
+    </div>
+    <div>
+      <h2 class="text-xl font-medium text-[#141311]">Our Vision</h2>
+      <p class="mt-2 text-sm text-[#5C5852]">Become the long-term fractional technology partner for growth-stage businesses—where every website, workflow, and campaign compounds reliably over time.</p>
+    </div>
+  </section>
+  <section class="mt-10">
+    <h2 class="text-2xl font-medium text-[#141311]">Our Values &amp; Four Commitments</h2>
+    <div class="mt-6 grid gap-6 md:grid-cols-4">${commitmentsHtml}</div>
+  </section>
+  <section class="mt-10">
+    <h2 class="text-2xl font-medium text-[#141311]">Technology Stack</h2>
+    <p class="mt-2 text-sm text-[#5C5852]">${escapeHtml(TRUST_PLATFORMS.join(' · '))}</p>
   </section>
 </main>
 ${renderSharedFooter()}`;
@@ -222,24 +379,6 @@ ${renderSharedHeader()}
 </main>
 ${renderSharedFooter()}`;
 
-    case '/about':
-      return `
-${renderSharedHeader()}
-<main id="main-content" class="mx-auto max-w-[1180px] px-5 py-16 sm:px-8 lg:px-10">
-  ${renderBreadcrumbsHtml('/about')}
-  <h1 class="text-4xl font-medium text-[#141311]">Your Fractional Tech &amp; Growth Department</h1>
-  <p class="mt-4 max-w-[62ch] text-base text-[#5C5852]">Sherin Tech Lab is a digital engineering and growth services company helping early-stage startups and small-to-medium businesses build custom websites, AI chatbots, WhatsApp automation, custom software, and measurable acquisition systems.</p>
-  <section class="mt-10">
-    <h2 class="text-2xl font-medium text-[#141311]">Why clients work with Sherin Tech Lab</h2>
-    <div class="mt-6 grid gap-6 md:grid-cols-4">${commitmentsHtml}</div>
-  </section>
-  <section class="mt-10">
-    <h2 class="text-2xl font-medium text-[#141311]">Technology Stack</h2>
-    <p class="mt-2 text-sm text-[#5C5852]">${escapeHtml(TRUST_PLATFORMS.join(' · '))}</p>
-  </section>
-</main>
-${renderSharedFooter()}`;
-
     case '/faq':
       return `
 ${renderSharedHeader()}
@@ -267,8 +406,53 @@ ${renderSharedHeader()}
     <p>WhatsApp: <a href="${escapeHtml(SITE_WHATSAPP_URL)}">${escapeHtml(SITE_PHONE_DISPLAY)}</a></p>
     <p>Instagram: <a href="${escapeHtml(SITE_INSTAGRAM_URL)}">@sherintechlab</a></p>
   </section>
+  <section class="mt-10 space-y-2 text-sm text-[#5C5852]">
+    <h2 class="text-xl font-medium text-[#141311]">Business Enquiry Process</h2>
+    <p>1. Share your goal via our project brief form or WhatsApp.</p>
+    <p>2. Receive a written technical scope, milestone timeline, and fixed quote within one working day.</p>
+    <p>3. Kick off with weekly live staging previews and 30 days of included post-launch support.</p>
+  </section>
 </main>
 ${renderSharedFooter()}`;
+
+    case '/privacy-policy':
+      return `
+${renderSharedHeader()}
+<main id="main-content" class="mx-auto max-w-[820px] px-5 py-16 sm:px-8 lg:px-10">
+  ${renderBreadcrumbsHtml('/privacy-policy')}
+  <h1 class="text-4xl font-medium text-[#141311]">Privacy Policy</h1>
+  <p class="mt-2 text-xs text-[#7E7970]">Effective date: ${escapeHtml(SITE_LASTMOD)} · ${escapeHtml(SITE_NAME)} (${escapeHtml(SITE_URL)})</p>
+  <section class="mt-8 space-y-4 text-sm text-[#5C5852]">
+    <h2 class="text-lg font-semibold text-[#141311]">1. Information We Collect</h2>
+    <p>When you submit a project brief, schedule a discovery call, subscribe to our newsletter, or contact Sherin Tech Lab via email or WhatsApp, we collect only the information you voluntarily provide.</p>
+    <h2 class="text-lg font-semibold text-[#141311]">2. How We Use Your Information</h2>
+    <p>We use submitted details strictly to respond to your enquiry, prepare technical scopes and quotes, deliver active engagements, or send opted-in updates. We never sell or trade contact details.</p>
+    <h2 class="text-lg font-semibold text-[#141311]">3. Data Requests &amp; Contact</h2>
+    <p>To request access, correction, or deletion of your records, email <a href="mailto:${escapeHtml(SITE_EMAIL)}">${escapeHtml(SITE_EMAIL)}</a>.</p>
+  </section>
+</main>
+${renderSharedFooter()}`;
+
+    case '/terms-and-conditions':
+      return `
+${renderSharedHeader()}
+<main id="main-content" class="mx-auto max-w-[820px] px-5 py-16 sm:px-8 lg:px-10">
+  ${renderBreadcrumbsHtml('/terms-and-conditions')}
+  <h1 class="text-4xl font-medium text-[#141311]">Terms and Conditions</h1>
+  <p class="mt-2 text-xs text-[#7E7970]">Effective date: ${escapeHtml(SITE_LASTMOD)} · ${escapeHtml(SITE_NAME)} (${escapeHtml(SITE_URL)})</p>
+  <section class="mt-8 space-y-4 text-sm text-[#5C5852]">
+    <h2 class="text-lg font-semibold text-[#141311]">1. Scope &amp; Quotes</h2>
+    <p>All projects at Sherin Tech Lab are governed by a written Statement of Work confirming deliverables, timelines, and fixed pricing before work begins.</p>
+    <h2 class="text-lg font-semibold text-[#141311]">2. Client Ownership</h2>
+    <p>Upon final payment, clients receive full ownership of custom source code, repository assets, domains, and cloud accounts created specifically for their engagement.</p>
+    <h2 class="text-lg font-semibold text-[#141311]">3. Contact</h2>
+    <p>Questions about these terms can be sent to <a href="mailto:${escapeHtml(SITE_EMAIL)}">${escapeHtml(SITE_EMAIL)}</a>.</p>
+  </section>
+</main>
+${renderSharedFooter()}`;
+
+    default:
+      return renderNotFoundBodyHtml();
   }
 }
 
@@ -281,11 +465,9 @@ ${renderSharedHeader()}
   <p class="mt-4 text-base text-[#5C5852]">The link may have moved or been mistyped. Explore Sherin Tech Lab's main pages below.</p>
   <nav aria-label="Helpful links" class="mt-8 flex flex-wrap justify-center gap-4 text-sm font-medium text-[#5C5852]">
     <a href="/">Home</a>
-    <a href="/services">Services</a>
-    <a href="/process">Our Process</a>
-    <a href="/work">Our Work</a>
     <a href="/about">About Us</a>
-    <a href="/faq">FAQ</a>
+    <a href="/services">Services</a>
+    <a href="/work">Selected Work</a>
     <a href="/contact">Contact Us</a>
   </nav>
 </main>
@@ -307,7 +489,6 @@ function injectHeadMetadata(
 ): string {
   let html = baseHtml;
 
-  // Strip existing managed SEO tags so each route gets clean, deduplicated head tags
   html = html.replace(/<title>[\s\S]*?<\/title>/i, '');
   html = html.replace(/<meta\s+name="description"[^>]*>/gi, '');
   html = html.replace(/<meta\s+name="robots"[^>]*>/gi, '');
@@ -334,12 +515,12 @@ function injectHeadMetadata(
     `<meta property="og:image" content="${escapeHtml(SITE_OG_IMAGE_URL)}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Sherin Tech Lab — Your Fractional Tech &amp; Growth Department" />`,
+    `<meta property="og:image:alt" content="Sherin Tech Lab — Digital Engineering &amp; Business Growth Agency" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtml(options.ogTitle ?? options.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(options.ogDescription ?? options.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(SITE_OG_IMAGE_URL)}" />`,
-    `<meta name="twitter:image:alt" content="Sherin Tech Lab — Digital Engineering &amp; Growth Systems" />`,
+    `<meta name="twitter:image:alt" content="Sherin Tech Lab — Digital Engineering &amp; Business Growth Agency" />`,
     options.jsonLd
       ? `<script id="stl-jsonld" type="application/ld+json">${escapeJsonLd(options.jsonLd)}</script>`
       : '',
